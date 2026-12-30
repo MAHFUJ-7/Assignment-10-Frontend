@@ -226,7 +226,7 @@ npm run make-admin -- someone@example.com
 ## Deployment
 
 ### Client → Vercel
-1. Push the `client/` folder to a GitHub repository and import it in Vercel (Root Directory: `client`).
+1. Push this `client` repository to GitHub and import it in Vercel (leave Root Directory at the repository root; if you use a single monorepo containing `client/` and `server/`, set Root Directory to `client`).
 2. Environment variables (Production):
    - `NEXT_PUBLIC_APP_URL=https://<your-app>.vercel.app`
    - `NEXT_PUBLIC_BETTER_AUTH_URL=https://<your-app>.vercel.app`
