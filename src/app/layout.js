@@ -15,14 +15,42 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
+const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "");
+
+const SITE_DESCRIPTION =
+  "Hemora is a community-powered blood donation network connecting donors, volunteers and recipients across Bangladesh. Find donors, respond to requests, and help save lives.";
+
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: "Hemora",
   title: {
     default: "Hemora — Every drop finds its way",
     template: "%s | Hemora",
   },
-  description:
-    "Hemora is a community-powered blood donation network connecting donors, volunteers and recipients across Bangladesh. Find donors, respond to requests, and help save lives.",
+  description: SITE_DESCRIPTION,
   keywords: ["blood donation", "Bangladesh", "donor", "Hemora", "blood bank"],
+  openGraph: {
+    type: "website",
+    siteName: "Hemora",
+    title: "Hemora — Every drop finds its way",
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary",
+    title: "Hemora — Every drop finds its way",
+    description: SITE_DESCRIPTION,
+  },
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/icon.svg"],
+  },
+};
+
+export const viewport = {
+  themeColor: "#6f1d2b",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }) {
