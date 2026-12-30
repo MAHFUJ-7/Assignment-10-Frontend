@@ -11,8 +11,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "node scripts/seed.mjs",
-    "make-admin": "node scripts/make-admin.mjs"
+    "seed": "node --env-file-if-exists=.env.local scripts/seed.mjs",
+    "make-admin": "node --env-file-if-exists=.env.local scripts/make-admin.mjs"
   },
   "dependencies": {
     "@better-auth/mongo-adapter": "^1.7.29",
