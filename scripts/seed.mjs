@@ -566,8 +566,14 @@ async function cleanup() {
     await db.collection("users").deleteMany({ _id: { $in: objectIds } });
   }
 
-  await db.collection("donation_requests").deleteMany({ seed: SEED_TAG });
-  await db.collection("funds").deleteMany({ seed: SEED_TAG });
+  // Remove seeded records plus anything created by the demo accounts during a
+  // previous demo session, so re-running the seed always restores a clean slate.
+  await db.collection("donation_requests").deleteMany({
+    $or: [{ seed: SEED_TAG }, { requesterEmail: { $in: emails } }],
+  });
+  await db.collection("funds").deleteMany({
+    $or: [{ seed: SEED_TAG }, { userEmail: { $in: emails } }],
+  });
   await db.collection("contact_messages").deleteMany({ seed: SEED_TAG });
 
   return existing.length;
