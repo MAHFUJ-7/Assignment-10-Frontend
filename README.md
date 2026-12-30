@@ -34,7 +34,7 @@ Finding blood in an emergency in Bangladesh often depends on scattered Facebook 
 - **Donor search** (`/search`) — empty until the visitor searches (privacy by design); filter by blood group + district + optional upazila (64 districts / 497 upazilas from a bundled Bangladesh geocode dataset); results show matching active donors with one-tap email; export results to **PDF** with `jsPDF`.
 - **Contact form** — saves messages for the admin inbox.
 - **AI chatbot** — floating blood-donation assistant on all public pages. Uses Gemini (or OpenAI) when a key is set, otherwise a built-in medically-reviewed knowledge base; every answer carries a medical disclaimer.
-- **Custom 404 / error boundaries / loading states** and responsive layout across mobile, tablet and desktop.
+- **Custom 404, error boundaries and in-component skeleton/loading states** plus a responsive layout across mobile, tablet and desktop. Shared route-level `loading.js` boundaries are intentionally avoided so server-side `requireUser` / `requireRole` guards always answer with real HTTP redirects instead of streamed soft redirects.
 
 ### Authentication & Access Control
 - **Better Auth** email + password with the MongoDB adapter (`users`, `sessions`, `accounts`, `verifications`).
@@ -103,7 +103,7 @@ client/
 │   │   ├── (auth)/login, register   # Editorial auth pages
 │   │   ├── (dashboard)/dashboard/   # Sidebar shell: overview, profile, my requests,
 │   │   │                            #   create/edit request, all-users, all-requests,
-│   │   │                            #   messages, route-level loading skeleton
+│   │   │                            #   messages
 │   │   ├── (public)/                # Home, /donation-requests, /donation-requests/[id],
 │   │   │                            #   /search, /funding, /payment/sandbox
 │   │   ├── api/
@@ -112,7 +112,7 @@ client/
 │   │   │   ├── upload/              # imgBB upload (data-URL fallback)
 │   │   │   └── chat/                # AI chatbot (Gemini/OpenAI/local fallback)
 │   │   ├── layout.js                # Fonts, metadata, Open Graph, Sonner toaster, token bridge
-│   │   ├── not-found.js / error.js / global-error.js / loading.js
+│   │   ├── not-found.js / error.js / global-error.js
 │   │   ├── robots.js / sitemap.js / manifest.js / icon.svg
 │   │   └── globals.css              # Warm-ivory + wine design system, utilities, animations
 │   ├── components/
