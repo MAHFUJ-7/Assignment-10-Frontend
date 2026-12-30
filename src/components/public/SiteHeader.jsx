@@ -82,12 +82,12 @@ export default function SiteHeader() {
               )}
             </Link>
           ))}
-          <a
+          <Link
             href="/#contact"
             className="rounded-full px-4 py-2 text-sm font-semibold text-[#5d4b4d] transition-colors hover:bg-white/60 hover:text-wine"
           >
             Contact
-          </a>
+          </Link>
         </nav>
 
         <div className="hidden items-center gap-2.5 lg:flex">
@@ -181,13 +181,13 @@ export default function SiteHeader() {
                 {link.label}
               </Link>
             ))}
-            <a
+            <Link
               href="/#contact"
               onClick={() => setOpen(false)}
               className="rounded-xl px-4 py-3 text-sm font-semibold text-[#4c3b3d] transition hover:bg-coral-soft"
             >
               Contact
-            </a>
+            </Link>
           </nav>
 
           <div className="mt-4 border-t border-[#efe2d9] pt-4">

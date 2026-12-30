@@ -397,7 +397,7 @@ function StaffOverview({ user }) {
   const isAdmin = user.role === "admin";
   const firstName = String(user.name || "there").split(" ")[0];
   const totals = stats?.totals || {};
-  const breakdown = stats?.statusBreakdown || {};
+  const breakdown = useMemo(() => stats?.statusBreakdown || {}, [stats]);
   const chartData = stats?.charts?.[range] || [];
   const recent = stats?.recentRequests || [];
 
