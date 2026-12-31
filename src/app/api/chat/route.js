@@ -1,3 +1,6 @@
+import { API_BASE } from "@/lib/api";
+import { BLOOD_GROUPS } from "@/lib/constants";
+
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
@@ -5,9 +8,15 @@ const DISCLAIMER =
   "This is general information only — please consult a qualified healthcare professional for personal medical advice.";
 
 const SYSTEM_PROMPT = `You are Hemora Assistant, a warm and knowledgeable blood donation educator for a Bangladesh-based blood donation platform.
-Your job is to answer basic questions about blood donation: donor eligibility, preparation, the donation process, aftercare, donation frequency, blood groups, common myths, and how to respond to a request on Hemora.
+Your job is to answer basic questions about blood donation: donor eligibility, preparation, the donation process, aftercare, donation frequency, blood groups, common myths, how to respond to a request on Hemora, and verified information about Hemora's public pages and workflows.
 Rules:
-- Only answer blood donation and transfusion related questions. Politely steer unrelated questions back to blood donation.
+- Also answer questions about Hemora's Care Fund and how to use the website's funding page.
+- For current raised totals or records, explain where the signed-in user can find them; do not invent a live amount because you cannot query the funding API.
+- Only describe site details supported by the supplied verified information. Do not invent payment behavior or private dashboard features.
+- For current pending request questions, use only a supplied aggregate summary. If no summary is supplied, say you cannot retrieve live counts and direct the user to /donation-requests. Never invent counts or request details.
+- Direct users to /donation-requests to browse individual pending requests and /search to find donors by blood group and location. The public request listing has limited fields; full addresses, contact details, and request messages are private. Sign-in is required to view full request details and pledge.
+- If asked how to contribute, direct the user to sign in, open Funding, choose an amount, and select Give Fund. Explain that checkout may be a demo sandbox which moves no real money.
+- Politely steer unrelated questions back to blood donation or Hemora's Care Fund.
 - Never diagnose, prescribe, or give personalised medical advice. Always tell the user to consult a healthcare professional for personal medical situations.
 - Keep answers clear, friendly, and concise (usually under 170 words) with short bullet points where helpful.
 - Use Bangladesh context where relevant (for example, emergency numbers 999 and 16263) and mention that local blood bank criteria may vary slightly.
@@ -20,7 +29,89 @@ function withDisclaimer(text) {
   return `${clean}\n\n${DISCLAIMER}`;
 }
 
+const LIVE_REQUEST_PATTERNS = [
+  /\b(?:how many|number of|count|total)\b.{0,50}\brequests?\b/i,
+  /\b(?:pending|open|current|live|available)\b.{0,35}\b(?:blood\s+)?requests?\b/i,
+  /\brequests?\b.{0,35}\b(?:right now|currently|today|count|number|by blood group|summary|available)\b/i,
+  /\b(?:which|what)\b.{0,30}\bblood groups?\b.{0,30}\b(?:needed|requested|pending)\b/i,
+  /\b(?:count|number|distribution)\b.{0,40}\bblood groups?\b/i,
+  /\b(?:any|are there)\b.{0,35}\brequests?\b/i,
+];
+
+function asksAboutLiveRequests(text) {
+  return LIVE_REQUEST_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+async function getLiveRequestSummary() {
+  try {
+    const response = await fetch(`${API_BASE}/api/donation-requests/public/summary`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return null;
+
+    const data = await response.json().catch(() => null);
+    if (!Number.isSafeInteger(data?.total) || data.total < 0) return null;
+
+    const byBloodGroup = {};
+    for (const group of BLOOD_GROUPS) {
+      const count = data.byBloodGroup?.[group];
+      if (!Number.isSafeInteger(count) || count < 0) return null;
+      byBloodGroup[group] = count;
+    }
+
+    return { total: data.total, byBloodGroup };
+  } catch {
+    return null;
+  }
+}
+
+function liveRequestPrompt(summary) {
+  const counts = BLOOD_GROUPS.map(
+    (group) => `${group}: ${summary.byBloodGroup[group]}`,
+  ).join(", ");
+  return `Verified aggregate from Hemora's public API for pending requests only: ${summary.total} pending requests total; counts by blood group: ${counts}. This summary contains no individual request records or personal details. Use only these counts; do not infer names, locations, urgency, or details. Direct users to /donation-requests to browse individual pending requests and /search to search for donors.`;
+}
+
+function providerSystemPrompt(requestSummary) {
+  return requestSummary
+    ? `${SYSTEM_PROMPT}\n\n${liveRequestPrompt(requestSummary)}`
+    : SYSTEM_PROMPT;
+}
+
+function liveRequestReply(summary) {
+  if (!summary) {
+    return withDisclaimer(
+      "I can't retrieve the current pending-request counts right now. You can browse individual pending requests at /donation-requests or search for donors by blood group and location at /search.",
+    );
+  }
+  const counts = BLOOD_GROUPS.map(
+    (group) => `${group}: ${summary.byBloodGroup[group]}`,
+  ).join(", ");
+  return withDisclaimer(
+    `Hemora currently lists ${summary.total} pending public donation requests. Counts by blood group: ${counts}. To browse individual requests, visit /donation-requests; to search for donors by blood group and location, visit /search.`,
+  );
+}
+
 const TOPICS = [
+  {
+    key: "site_overview",
+    words: ["what is hemora", "what does this website do", "what can i do here", "about hemora", "hemora website"],
+    reply:
+      "Hemora connects patients, hospitals, and blood donors across Bangladesh. The public site lets you browse pending requests at /donation-requests and search donors by blood group, district, and optional upazila at /search. The homepage describes support for eight common blood groups across all 64 districts.",
+  },
+  {
+    key: "public_requests",
+    words: ["browse requests", "open requests", "donation requests", "pending requests", "request page", "post a request", "create a request", "pledge to donate"],
+    reply:
+      "Visit /donation-requests to browse pending public requests. The list shows limited details; sign in to view full request details and pledge. If you need blood, that page links to registration to create your own request.",
+  },
+  {
+    key: "donor_search",
+    words: ["find donors", "search donors", "donor search", "find a donor", "search a donor"],
+    reply:
+      "Visit /search, choose a blood group and district, optionally choose an upazila, then submit the search. Results appear only after you search.",
+  },
   {
     key: "greeting",
     words: ["hello", "hi", "hey", "salam", "assalam", "good morning", "good evening"],
@@ -88,7 +179,7 @@ const TOPICS = [
     key: "emergency",
     words: ["emergency", "urgent", "need blood", "find donor", "request", "hospital", "arrange"],
     reply:
-      "If you need blood urgently:\n• Contact the hospital blood bank and local emergency services first (in Bangladesh call 999 or 16263)\n• Use Hemora to browse pending donation requests or search active donors by blood group and location\n• Share the hospital name, date, time, and contact details clearly so donors can respond quickly\n• Never delay emergency care while arranging a donor.",
+      "If you need blood urgently:\n• Contact the hospital blood bank and local emergency services first (in Bangladesh call 999 or 16263)\n• Browse pending public requests at /donation-requests or search donors by blood group and location at /search\n• Sign in to view full request details and pledge\n• Never delay emergency care while arranging a donor.",
   },
   {
     key: "components",
@@ -102,11 +193,35 @@ const TOPICS = [
     reply:
       "You are most welcome! Every conversation like this helps move someone closer to a safe donation. Let me know if you have another blood donation question.",
   },
+  {
+    key: "funding",
+    words: [
+      "funding",
+      "care fund",
+      "give fund",
+      "total raised",
+      "total donation",
+      "donation of money",
+      "donations of money",
+      "how much money",
+      "money",
+      "contribution",
+      "contributions",
+      "in this website",
+      "on this website",
+    ],
+    reply:
+      "Hemora's Care Fund supports donor kits, emergency transport, and district blood camps. To contribute, sign in, open Funding from the site navigation, choose an amount from ৳10 to ৳100,000, then select Give Fund to continue to checkout. If Stripe is not configured, checkout uses a demo sandbox that moves no real money.\n\nOn the Funding page, the top summary shows Total raised (paid contributions), the contribution count, the season goal, and progress. The paginated Contributions ledger below lists paid records for signed-in members. I can't query the live total in chat, so check the Funding page for the current amount.",
+  },
 ];
 
-function localKnowledgeReply(messages) {
+function localKnowledgeReply(messages, requestSummary = null) {
   const lastUser = [...messages].reverse().find((message) => message.role === "user");
   const text = (lastUser?.content || "").toLowerCase();
+
+  if (asksAboutLiveRequests(text)) {
+    return liveRequestReply(requestSummary);
+  }
 
   let best = null;
   let bestScore = 0;
@@ -124,11 +239,11 @@ function localKnowledgeReply(messages) {
   if (best) return withDisclaimer(best.reply);
 
   return withDisclaimer(
-    "I can help with questions about blood donation eligibility, how to prepare, what happens during donation, aftercare, donation frequency, blood groups, common myths, or finding and responding to blood requests. Could you tell me a little more about what you would like to know?",
+    "I can help with blood donation questions, Hemora's public request and donor-search pages, and how to find or respond to a request. Browse requests at /donation-requests or search donors at /search. What would you like to know?",
   );
 }
 
-async function callGemini(messages) {
+async function callGemini(messages, requestSummary = null) {
   const key = String(process.env.GEMINI_API_KEY || "").trim();
   if (!key) return null;
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
@@ -146,7 +261,7 @@ async function callGemini(messages) {
         "x-goog-api-key": key,
       },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        systemInstruction: { parts: [{ text: providerSystemPrompt(requestSummary) }] },
         contents,
         generationConfig: {
           temperature: 0.4,
@@ -171,7 +286,7 @@ async function callGemini(messages) {
   return reply || null;
 }
 
-async function callOpenAI(messages) {
+async function callOpenAI(messages, requestSummary = null) {
   const key = String(process.env.OPENAI_API_KEY || "").trim();
   if (!key) return null;
   const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
@@ -187,7 +302,7 @@ async function callOpenAI(messages) {
       temperature: 0.4,
       max_tokens: 500,
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: providerSystemPrompt(requestSummary) },
         ...messages.map((message) => ({
           role: message.role === "assistant" ? "assistant" : "user",
           content: message.content,
@@ -232,15 +347,31 @@ export async function POST(request) {
     return Response.json({ message: "A user message is required" }, { status: 400 });
   }
 
+  const lastUserText = [...messages]
+    .reverse()
+    .find((message) => message.role === "user")
+    ?.content.toLowerCase();
+  const requestSummary = lastUserText && asksAboutLiveRequests(lastUserText)
+    ? await getLiveRequestSummary()
+    : null;
+
   let reply = null;
   try {
-    reply = (await callGemini(messages)) || (await callOpenAI(messages));
+    reply = await callGemini(messages, requestSummary);
   } catch (error) {
-    console.warn("AI chatbot call failed, falling back to knowledge base:", error.message);
+    console.warn("Gemini chatbot call failed:", error.message);
   }
 
   if (!reply) {
-    reply = localKnowledgeReply(messages);
+    try {
+      reply = await callOpenAI(messages, requestSummary);
+    } catch (error) {
+      console.warn("OpenAI chatbot call failed:", error.message);
+    }
+  }
+
+  if (!reply) {
+    reply = localKnowledgeReply(messages, requestSummary);
   } else {
     reply = withDisclaimer(reply);
   }
