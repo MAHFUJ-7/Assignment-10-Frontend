@@ -13,11 +13,13 @@ import {
   Pencil,
   RefreshCw,
   Trash2,
+  XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import PageHeader from "@/components/dashboard/PageHeader";
 import { BloodBadge, StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import ConfirmDialog from "@/components/ui/confirm-dialog";
 import {
   Dialog,
   DialogContent,
@@ -53,6 +55,7 @@ export default function MyRequestsClient() {
   const [error, setError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [cancelTarget, setCancelTarget] = useState(null);
   const [busyId, setBusyId] = useState("");
 
   const refresh = () => setRefreshKey((value) => value + 1);
@@ -98,14 +101,18 @@ export default function MyRequestsClient() {
     setPage(1);
   };
 
-  const handleMarkDone = async (request) => {
+  const handleStatusChange = async (request, nextStatus) => {
     setBusyId(request.id);
     try {
       const data = await authedFetch(`/api/donation-requests/${request.id}/status`, {
         method: "PATCH",
-        body: JSON.stringify({ status: "done" }),
+        body: JSON.stringify({ status: nextStatus }),
       });
-      toast.success(data.message || "Request marked as done. Thank you!");
+      toast.success(
+        data.message ||
+          (nextStatus === "done" ? "Request marked as done. Thank you!" : "Request canceled."),
+      );
+      setCancelTarget(null);
       refresh();
     } catch (err) {
       toast.error(err.message || "Could not update the request status.");
@@ -281,25 +288,43 @@ export default function MyRequestsClient() {
                         </td>
                         <td>
                           <StatusPill status={request.status} />
-                          {request.status === "inprogress" && request.donorName && (
-                            <p className="mt-1.5 text-[0.7rem] text-muted-foreground">
-                              Donor: {request.donorName}
-                            </p>
-                          )}
+                          {request.status === "inprogress" &&
+                            (request.donorName || request.donorEmail) && (
+                              <div className="mt-1.5 max-w-[200px] text-[0.7rem] leading-snug text-muted-foreground">
+                                <p className="truncate font-semibold text-teal-800">
+                                  Donor: {request.donorName}
+                                </p>
+                                {request.donorEmail && (
+                                  <p className="truncate">{request.donorEmail}</p>
+                                )}
+                              </div>
+                            )}
                         </td>
                         <td>
                           <div className="flex items-center justify-end gap-1.5">
                             {request.status === "inprogress" && (
-                              <button
-                                type="button"
-                                onClick={() => handleMarkDone(request)}
-                                disabled={busyId === request.id}
-                                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
-                                title="Mark as done"
-                                aria-label={`Mark request for ${request.recipientName} as done`}
-                              >
-                                <CheckCircle2 className="h-4 w-4" />
-                              </button>
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleStatusChange(request, "done")}
+                                  disabled={busyId === request.id}
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
+                                  title="Mark as done"
+                                  aria-label={`Mark request for ${request.recipientName} as done`}
+                                >
+                                  <CheckCircle2 className="h-4 w-4" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setCancelTarget(request)}
+                                  disabled={busyId === request.id}
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-amber-200 bg-amber-50 text-amber-700 transition hover:bg-amber-100 disabled:opacity-50"
+                                  title="Cancel request"
+                                  aria-label={`Cancel request for ${request.recipientName}`}
+                                >
+                                  <XCircle className="h-4 w-4" />
+                                </button>
+                              </>
                             )}
                             <Link
                               href={`/donation-requests/${request.id}`}
@@ -376,9 +401,17 @@ export default function MyRequestsClient() {
                       <Clock className="h-3.5 w-3.5 text-coral" />
                       {formatTime(request.donationTime)}
                     </p>
-                    {request.donorName && (
-                      <p className="truncate text-teal">Donor: {request.donorName}</p>
-                    )}
+                    {request.status === "inprogress" &&
+                      (request.donorName || request.donorEmail) && (
+                        <div className="col-span-2 rounded-xl bg-teal-soft/60 px-3 py-2 text-teal-900">
+                          <p className="truncate font-semibold">Donor: {request.donorName}</p>
+                          {request.donorEmail && (
+                            <p className="truncate text-[0.7rem] text-teal-800">
+                              {request.donorEmail}
+                            </p>
+                          )}
+                        </div>
+                      )}
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#f1e6de] pt-3.5">
@@ -399,15 +432,26 @@ export default function MyRequestsClient() {
                       </Link>
                     )}
                     {request.status === "inprogress" && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleMarkDone(request)}
-                        disabled={busyId === request.id}
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        Mark done
-                      </Button>
+                      <>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleStatusChange(request, "done")}
+                          disabled={busyId === request.id}
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Done
+                        </Button>
+                        <button
+                          type="button"
+                          onClick={() => setCancelTarget(request)}
+                          disabled={busyId === request.id}
+                          className="btn btn-sm border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 disabled:opacity-50"
+                        >
+                          <XCircle className="h-3.5 w-3.5" />
+                          Cancel
+                        </button>
+                      </>
                     )}
                     <button
                       type="button"
@@ -427,6 +471,28 @@ export default function MyRequestsClient() {
           </div>
         </>
       )}
+
+      <ConfirmDialog
+        open={Boolean(cancelTarget)}
+        onOpenChange={(open) => {
+          if (!open && !busyId) setCancelTarget(null);
+        }}
+        icon={XCircle}
+        tone="danger"
+        title="Cancel this donation request?"
+        description={
+          <>
+            Mark the request for{" "}
+            <strong className="text-ink">{cancelTarget?.recipientName}</strong> at{" "}
+            {cancelTarget?.hospitalName} as canceled? Both Done and Cancel buttons will be hidden
+            afterward.
+          </>
+        }
+        confirmLabel="Yes, cancel request"
+        cancelLabel="Keep in progress"
+        loading={Boolean(busyId && cancelTarget && busyId === cancelTarget.id)}
+        onConfirm={() => cancelTarget && handleStatusChange(cancelTarget, "canceled")}
+      />
 
       <Dialog
         open={Boolean(deleteTarget)}

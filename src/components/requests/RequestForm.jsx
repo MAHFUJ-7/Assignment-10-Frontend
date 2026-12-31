@@ -408,7 +408,7 @@ export default function RequestForm({ mode = "create", requestId = null, initial
                   ? "Saving…"
                   : "Publishing…"
                 : isEdit
-                  ? "Save changes"
+                  ? "Update donation request"
                   : "Publish request"}
             </Button>
           </div>
