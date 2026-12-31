@@ -131,7 +131,7 @@ function localKnowledgeReply(messages) {
 async function callGemini(messages) {
   const key = String(process.env.GEMINI_API_KEY || "").trim();
   if (!key) return null;
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const contents = messages.map((message) => ({
     role: message.role === "assistant" ? "model" : "user",
     parts: [{ text: message.content }],
