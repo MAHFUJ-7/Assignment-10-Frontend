@@ -34,9 +34,13 @@ export default function AuthLayout({ children }) {
             Back to home
           </Link>
         </div>
-        <div className="flex flex-1 items-center justify-center py-10">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex flex-1 items-center justify-center py-10 outline-none"
+        >
           <div className="w-full max-w-[30rem]">{children}</div>
-        </div>
+        </main>
         <p className="text-center text-[0.7rem] text-muted-foreground lg:text-left">
           © {new Date().getFullYear()} Hemora · Every drop finds its way.
         </p>

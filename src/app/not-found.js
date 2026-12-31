@@ -42,7 +42,11 @@ export default function NotFound() {
         </Link>
       </header>
 
-      <main className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-4 pb-16 pt-6 text-center sm:px-6 lg:px-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-4 pb-16 pt-6 text-center outline-none sm:px-6 lg:px-8"
+      >
         <div className="relative">
           <p className="select-none font-display text-[7rem] font-semibold leading-none tracking-[-0.06em] text-wine/10 sm:text-[11rem]">
             404
@@ -84,7 +88,7 @@ export default function NotFound() {
               className="group rounded-2xl border border-[#f0e4dc] bg-white/80 p-4 text-left backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-coral/40 hover:bg-white"
             >
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-wine text-[#fff7f1]">
-                <Icon className="h-4.5 w-4.5" />
+                <Icon className="h-[1.125rem] w-[1.125rem]" />
               </span>
               <p className="mt-3 flex items-center gap-1.5 text-sm font-bold text-ink">
                 {label}

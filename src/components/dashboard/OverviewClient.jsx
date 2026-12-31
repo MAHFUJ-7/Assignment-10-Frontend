@@ -68,7 +68,7 @@ function StatCard({ icon: Icon, label, value, hint, tone = "wine", loading }) {
       <span
         className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl ${TONE_STYLES[tone] || TONE_STYLES.wine}`}
       >
-        <Icon className="h-4.5 w-4.5" />
+        <Icon className="h-[1.125rem] w-[1.125rem]" />
       </span>
       <p className="mt-4 font-display text-3xl font-semibold leading-none text-ink">{value}</p>
       <p className="mt-1.5 text-sm font-bold text-[#4d3b3d]">{label}</p>

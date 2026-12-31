@@ -212,7 +212,7 @@ export default function HomePage() {
               <div className="absolute bottom-14 right-0 w-[13.5rem] rounded-2xl border border-white/60 bg-[#fffdfb]/95 p-4 shadow-[0_24px_50px_-24px_rgba(60,15,24,0.55)] backdrop-blur animate-floaty [animation-delay:1.4s]">
                 <div className="flex items-center gap-2.5">
                   <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-teal-soft text-teal">
-                    <BadgeCheck className="h-4.5 w-4.5" />
+                    <BadgeCheck className="h-[1.125rem] w-[1.125rem]" />
                   </span>
                   <div>
                     <p className="text-xs font-bold text-ink">Donor matched</p>
@@ -226,7 +226,7 @@ export default function HomePage() {
 
               <div className="absolute right-6 top-0 inline-flex items-center gap-2 rounded-full border border-[#efd8cf] bg-white/95 px-3.5 py-2 text-xs font-bold text-wine shadow-lg">
                 <CalendarCheck className="h-4 w-4 text-coral" />
-                1,200+ donations pledged
+                Live across 64 districts
               </div>
             </div>
 
@@ -289,7 +289,7 @@ export default function HomePage() {
               className="group relative overflow-hidden rounded-[1.6rem] border border-[#eee0d6] bg-[#fffdfb] p-7 transition duration-300 hover:-translate-y-1 hover:border-coral/30 hover:shadow-[0_28px_55px_-34px_rgba(76,17,28,0.5)]"
             >
               <div className="flex items-start justify-between">
-                <span className="inline-flex h-13 w-13 items-center justify-center rounded-2xl bg-wine p-3.5 text-[#fff7f1] shadow-[0_14px_26px_-14px_rgba(76,17,28,0.9)]">
+                <span className="inline-flex h-[3.25rem] w-[3.25rem] items-center justify-center rounded-2xl bg-wine p-3.5 text-[#fff7f1] shadow-[0_14px_26px_-14px_rgba(76,17,28,0.9)]">
                   <Icon className="h-6 w-6" />
                 </span>
                 <span className="font-display text-4xl font-semibold text-[#f0dfd4]">{step}</span>
@@ -392,9 +392,9 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="card-surface p-5">
-                <p className="font-display text-3xl font-semibold text-wine">100%</p>
+                <p className="font-display text-3xl font-semibold text-wine">64 districts</p>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  Of funding records are visible to signed-in members in the ledger.
+                  One nationwide network built around local donors and hospitals.
                 </p>
               </div>
             </div>

@@ -417,7 +417,7 @@ export default function SandboxPaymentClient({ user }) {
                         active ? "bg-wine text-[#fff7f1]" : "bg-[#f6ede6] text-[#7a686a]",
                       )}
                     >
-                      <Icon className="h-4.5 w-4.5" />
+                      <Icon className="h-[1.125rem] w-[1.125rem]" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-bold text-ink">{label}</span>
@@ -465,7 +465,7 @@ export default function SandboxPaymentClient({ user }) {
                   </>
                 ) : (
                   <>
-                    <Lock className="h-4.5 w-4.5" />
+                    <Lock className="h-[1.125rem] w-[1.125rem]" />
                     Pay {formatCurrency(fund.amount)} in sandbox
                   </>
                 )}

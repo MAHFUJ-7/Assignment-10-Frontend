@@ -366,7 +366,7 @@ export default function RequestDetailsClient({ id }) {
                             )}
                           >
                             {reached && index < progress ? (
-                              <CheckCircle2 className="h-4.5 w-4.5" />
+                              <CheckCircle2 className="h-[1.125rem] w-[1.125rem]" />
                             ) : (
                               index + 1
                             )}

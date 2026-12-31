@@ -55,8 +55,18 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${fraunces.variable}`}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${jakarta.variable} ${fraunces.variable}`}
+    >
       <body className="min-h-screen bg-background text-foreground antialiased">
+        <a
+          href="#main-content"
+          className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-wine px-5 py-3 text-sm font-bold text-white shadow-xl transition-transform focus:translate-y-0"
+        >
+          Skip to main content
+        </a>
         <AuthTokenBridge />
         {children}
         <Toaster position="top-center" richColors closeButton />

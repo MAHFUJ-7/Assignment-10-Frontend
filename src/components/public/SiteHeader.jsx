@@ -40,6 +40,15 @@ export default function SiteHeader() {
     setOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [open]);
+
   const handleSignOut = async () => {
     setSigningOut(true);
     try {
@@ -158,13 +167,17 @@ export default function SiteHeader() {
           className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#eadfd7] bg-white/70 text-wine transition hover:bg-coral-soft lg:hidden"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
+          aria-controls="mobile-navigation"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {open && (
-        <div className="border-t border-[#eadfd7]/70 bg-[#fffaf5]/97 px-4 pb-5 pt-3 shadow-[0_24px_40px_-30px_rgba(60,15,24,0.45)] backdrop-blur-xl lg:hidden">
+      <div
+        id="mobile-navigation"
+        hidden={!open}
+        className="border-t border-[#eadfd7]/70 bg-[#fffaf5]/97 px-4 pb-5 pt-3 shadow-[0_24px_40px_-30px_rgba(60,15,24,0.45)] backdrop-blur-xl lg:hidden"
+      >
           <nav className="flex flex-col gap-1" aria-label="Mobile">
             {NAV_LINKS.map((link) => (
               <Link
@@ -237,7 +250,6 @@ export default function SiteHeader() {
             )}
           </div>
         </div>
-      )}
     </header>
   );
 }

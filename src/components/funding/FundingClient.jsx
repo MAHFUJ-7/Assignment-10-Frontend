@@ -547,7 +547,7 @@ export default function FundingClient({ user }) {
                     className="flex items-start gap-3.5 rounded-2xl border border-[#f1e6de] bg-[#fffdfb] p-4"
                   >
                     <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-wine text-[#fff7f1]">
-                      <Icon className="h-4.5 w-4.5" />
+                      <Icon className="h-[1.125rem] w-[1.125rem]" />
                     </span>
                     <div>
                       <p className="text-sm font-bold text-ink">{title}</p>

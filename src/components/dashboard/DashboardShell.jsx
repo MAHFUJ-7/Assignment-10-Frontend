@@ -97,7 +97,7 @@ function SidebarContent({ user, pathname, onNavigate, onSignOut, signingOut }) {
             >
               <Icon
                 className={cn(
-                  "h-4.5 w-4.5 shrink-0 transition",
+                  "h-[1.125rem] w-[1.125rem] shrink-0 transition",
                   active ? "text-coral" : "text-[#d9a9a1] group-hover:text-white",
                 )}
               />
@@ -112,7 +112,7 @@ function SidebarContent({ user, pathname, onNavigate, onSignOut, signingOut }) {
           href="/"
           className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#e2c8c1] transition hover:bg-white/10 hover:text-white"
         >
-          <Globe className="h-4.5 w-4.5 text-[#d9a9a1]" />
+          <Globe className="h-[1.125rem] w-[1.125rem] text-[#d9a9a1]" />
           Back to public site
         </Link>
         <button
@@ -121,7 +121,7 @@ function SidebarContent({ user, pathname, onNavigate, onSignOut, signingOut }) {
           disabled={signingOut}
           className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#ffc4b8] transition hover:bg-[#e45b4e]/20 hover:text-white disabled:opacity-60"
         >
-          <LogOut className="h-4.5 w-4.5" />
+          <LogOut className="h-[1.125rem] w-[1.125rem]" />
           {signingOut ? "Signing out…" : "Sign out"}
         </button>
       </div>
@@ -138,6 +138,15 @@ export default function DashboardShell({ user, children }) {
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [open]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -174,8 +183,11 @@ export default function DashboardShell({ user, children }) {
       </aside>
 
       {/* Mobile drawer */}
-      {open && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+      <div
+        id="dashboard-navigation"
+        hidden={!open}
+        className="fixed inset-0 z-50 lg:hidden"
+      >
           <button
             type="button"
             className="absolute inset-0 bg-[#1f0a0e]/60 backdrop-blur-sm"
@@ -191,8 +203,7 @@ export default function DashboardShell({ user, children }) {
               signingOut={signingOut}
             />
           </aside>
-        </div>
-      )}
+      </div>
 
       <div className="lg:pl-[276px]">
         {/* Mobile utility bar (sidebar trigger) */}
@@ -203,6 +214,7 @@ export default function DashboardShell({ user, children }) {
             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#eadfd7] bg-white/70 text-wine transition hover:bg-coral-soft"
             aria-label="Open dashboard menu"
             aria-expanded={open}
+            aria-controls="dashboard-navigation"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -210,7 +222,11 @@ export default function DashboardShell({ user, children }) {
           <Avatar src={user.image} name={user.name} className="h-9 w-9 text-xs" />
         </div>
 
-        <main className="mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1200px] px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-9"
+        >
           {children}
         </main>
       </div>

@@ -102,7 +102,7 @@ export default function ContactSection() {
               const content = (
                 <>
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-wine text-[#fff7f1]">
-                    <Icon className="h-4.5 w-4.5" />
+                    <Icon className="h-[1.125rem] w-[1.125rem]" />
                   </span>
                   <p className="mt-3 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-coral">
                     {card.label}

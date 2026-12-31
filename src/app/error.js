@@ -22,7 +22,11 @@ export default function AppError({ error, reset }) {
         </span>
       </header>
 
-      <main className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 pb-16 text-center sm:px-6">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 pb-16 text-center outline-none sm:px-6"
+      >
         <div className="card-surface w-full p-7 sm:p-10">
           <span className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
             <TriangleAlert className="h-8 w-8" />
